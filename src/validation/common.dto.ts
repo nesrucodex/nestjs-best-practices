@@ -1,4 +1,5 @@
 import { createZodDto } from "nestjs-zod";
-import { IdParamSchema } from "./common.schema";
+import { IdParamSchema, PaginationSchema } from "./common.schema";
 
-export class IdParamDto extends createZodDto(IdParamSchema) {}
+export class IdParamDto extends createZodDto(IdParamSchema) { }
+export class PaginationDto extends createZodDto(PaginationSchema) { }

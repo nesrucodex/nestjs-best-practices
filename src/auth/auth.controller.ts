@@ -10,7 +10,7 @@ import { User } from 'src/generated/prisma/client';
 
 @UseFilters(AllExceptionsFilter)
 @Controller('auth')
-@ApiTags('Authentication')
+@ApiTags('Auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) { }
 
@@ -36,7 +36,6 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiTags('Authentication')
   @ApiOperation({ summary: 'Logout user' })
   @ApiResponse({ description: 'User successfully logged out', status: 204 })
   logout(@Res({ passthrough: true }) res: Response) {

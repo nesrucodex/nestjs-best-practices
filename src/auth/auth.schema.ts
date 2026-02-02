@@ -1,7 +1,7 @@
+import { ModelSchema } from 'src/validation/common.schema';
 import * as z from 'zod/v4';
 
-export const UserSchema = z.object({
-    id: z.cuid(),
+export const UserSchema = ModelSchema.extend({
     username: z.string().min(3, 'username has to be at least 3 characters long.').meta({
         example: 'nesru codex',
     }),
@@ -11,8 +11,9 @@ export const UserSchema = z.object({
     password: z.string().min(6).meta({
         example: "strongPassword123"
     }),
-    createdAt: z.iso.datetime(),
-    updatedAt: z.iso.datetime(),
+    imageUrl: z.string().nullable().optional().meta({
+        example: '/uploads/profiles/profile-1769795549701-346397329.png'
+    })
 }).describe("User")
 
 export const UserCreateInputSchema = UserSchema.pick({

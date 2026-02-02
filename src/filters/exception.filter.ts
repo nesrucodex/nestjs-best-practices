@@ -1,15 +1,16 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from "@nestjs/common";
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from "@nestjs/common";
 import { Response } from "express";
-import { ZodValidationException } from "nestjs-zod";
+import { ZodSerializationException, ZodValidationException } from "nestjs-zod";
 import { PrismaClientKnownRequestError } from "src/generated/prisma/internal/prismaNamespace";
 import { ZodError } from "zod/v4";
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
+    private logger = new Logger('AllExceptionsFilter');
     catch(exception: unknown, host: ArgumentsHost) {
+        this.logger.debug(`Caught exception`, { exception });
         const ctx = host.switchToHttp();
         const response = ctx.getResponse<Response>();
-
         const req = ctx.getRequest<Request>()
 
         let status = 500;
@@ -38,13 +39,23 @@ export class AllExceptionsFilter implements ExceptionFilter {
             error = exception.cause as object
         }
 
-        if(exception instanceof ZodValidationException) {
+        if (exception instanceof ZodValidationException) {
             const zodError = exception.getZodError();
             if (zodError instanceof ZodError) {
                 message = zodError.issues.at(0)?.message || 'Validation error';
                 status = 400;
                 error = zodError.issues
                 code = 'ZodValidationException'
+            }
+        }
+
+        if(exception instanceof ZodSerializationException) {
+            const zodError = exception.getZodError();
+            if (zodError instanceof ZodError) {
+                message = zodError.issues.at(0)?.message || 'Validation error';
+                status = 400;
+                error = zodError.issues
+                code = 'ZodSerializationException'
             }
         }
 
